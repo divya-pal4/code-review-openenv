@@ -1,0 +1,6 @@
+pydantic
+openai
+python-dotenv
+pytest
+openai
+requests

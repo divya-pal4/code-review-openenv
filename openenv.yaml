@@ -1,0 +1,4 @@
+name: code-review-assistant
+description: AI agent for code review and refactoring
+entrypoint: inference.py
+max_steps: 5
