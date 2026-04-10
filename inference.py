@@ -4,14 +4,14 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from env.environment import CodeReviewEnv
 
-# 🔹 Load environment variables
+#Load environment variables
 load_dotenv()
 
 API_BASE = os.getenv("API_BASE_URL")
 MODEL = os.getenv("MODEL_NAME")
 TOKEN = os.getenv("HF_TOKEN")
 
-# 🔹 OpenAI client
+#OpenAI client
 client = OpenAI(
     base_url=API_BASE,
     api_key=TOKEN
