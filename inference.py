@@ -1,4 +1,3 @@
-print("[START]")
 import os
 import json
 from dotenv import load_dotenv
@@ -97,8 +96,8 @@ Return only improved code.
 
 print("[END]")
 
-import time
+#import time
 # Keep container alive for HF
-while True:
-    print("running...")
-    time.sleep(30)
+#while True:
+ #   print("running...")
+#    time.sleep(30)
