@@ -1,4 +1,8 @@
-name: code-review-assistant
-description: AI agent for code review and refactoring
-entrypoint: inference.py
-max_steps: 5
+name: code-review-env
+description: Code review environment for evaluating AI agents
+version: 1.0
+
+endpoints:
+  reset: /reset
+  step: /step
+  state: /state

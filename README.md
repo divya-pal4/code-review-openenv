@@ -2,8 +2,8 @@
 title: Code Review OpenEnv
 emoji: 🤖
 colorFrom: blue
-colorTo: purple
+colorTo: green
 sdk: docker
-app_file: inference.py
+app_file: app.py
 pinned: false
 ---
