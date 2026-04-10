@@ -1,8 +1,10 @@
+print("[START]")
 import os
 import json
 from dotenv import load_dotenv
 from openai import OpenAI
 from env.environment import CodeReviewEnv
+
 
 #Load environment variables
 load_dotenv()
@@ -98,4 +100,5 @@ print("[END]")
 import time
 # Keep container alive for HF
 while True:
-    time.sleep(60)
+    print("running...")
+    time.sleep(30)
