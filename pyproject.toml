@@ -8,11 +8,18 @@ dependencies = [
 server = "server.app:main"
 
 description = "Code Review OpenEnv"
-authors = [
-    { name="Divya Pal" }
-]
+authors = [{ name="Divya Pal" }]
 requires-python = ">=3.10"
 
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "openenv-core>=0.2.0"
+]
+
+[project.scripts]
+server = "server.app:main"
 
 [build-system]
 requires = ["setuptools", "wheel"]
