@@ -1,103 +1,83 @@
 import os
-import json
+import requests
 from dotenv import load_dotenv
 from openai import OpenAI
-from env.environment import CodeReviewEnv
 
-
-#Load environment variables
+# Load env
 load_dotenv()
 
 API_BASE = os.getenv("API_BASE_URL")
 MODEL = os.getenv("MODEL_NAME")
 TOKEN = os.getenv("HF_TOKEN")
 
-#OpenAI client
+# OpenAI client (required by hackathon)
 client = OpenAI(
     base_url=API_BASE,
     api_key=TOKEN
 )
 
-# 🔹 LLM call function
+SPACE_URL = "https://divya-pall-code-review-openenv.hf.space"
+
+
 def call_llm(prompt):
     try:
         response = client.chat.completions.create(
             model=MODEL,
-            messages=[
-                {"role": "user", "content": prompt}
-            ]
+            messages=[{"role": "user", "content": prompt}]
         )
         return response.choices[0].message.content
     except Exception as e:
         return f"Error: {str(e)}"
 
 
-# 🔹 Initialize environment
-env = CodeReviewEnv()
-
 print("[START]")
 
-# 🔥 Run all tasks (easy, medium, hard)
-tasks = [0, 1, 2]
+# Run 3 tasks
+for task_id in range(3):
 
-for t in tasks:
-    # Reset environment for each task
-    obs = env.reset(task_id=t)
+    # RESET
+    res = requests.post(f"{SPACE_URL}/reset")
+    obs = res.json()
+    code = obs.get("code", "")
 
-    # ------------------ STEP 1: REVIEW ------------------
+    print(f"[STEP] {{\"action\": \"reset\", \"task_id\": {task_id}}}")
+
+    # REVIEW STEP
     review_prompt = f"""
 You are a senior software engineer.
 
 Review this code:
-{obs}
+{code}
 
-List all issues clearly.
+List issues clearly.
 """
 
-    review_result = call_llm(review_prompt)
+    review_output = call_llm(review_prompt)
 
-    print("[STEP]",json.dumps({
-        "action": "review",
-        "task_id": t,
-        "output": review_result[:500]
-    }))
+    print(f"[STEP] {{\"action\": \"review\", \"task_id\": {task_id}, \"output\": \"{review_output[:200]}\"}}")
 
-    # ------------------ STEP 2: REFACTOR ------------------
+    # REFACTOR STEP
     refactor_prompt = f"""
-You are a senior software engineer.
+Fix this code:
+{code}
 
-Fix and improve this code:
-{obs}
-
-Return only improved code.
+Return improved version.
 """
 
-    refactor_result = call_llm(refactor_prompt)
+    refactor_output = call_llm(refactor_prompt)
 
-    print("[STEP]", json.dumps({
-        "action": "refactor",
-        "task_id": t,
-        "output": refactor_result[:500]
-    }))
+    print(f"[STEP] {{\"action\": \"refactor\", \"task_id\": {task_id}, \"output\": \"{refactor_output[:200]}\"}}")
 
-    # ------------------ STEP 3: FINISH ------------------
+    # FINISH STEP
     action = {
-        "type": "finish",
-        "content": refactor_result
+        "review_comment": review_output
     }
 
-    obs, reward, done, _ = env.step(action)
+    step_res = requests.post(f"{SPACE_URL}/step", json=action)
+    result = step_res.json()
 
-    print("[STEP]", json.dumps({
-        "action": "finish",
-        "task_id": t,
-        "reward": reward
-    }))
+    reward = result.get("reward", {}).get("score", 0)
+
+    print(f"[STEP] {{\"action\": \"finish\", \"task_id\": {task_id}, \"reward\": {reward}}}")
 
 print("[END]")
-
-#import time
-# Keep container alive for HF
-#while True:
- #   print("running...")
-#    time.sleep(30)
