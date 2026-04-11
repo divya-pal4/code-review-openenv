@@ -1,0 +1,24 @@
+[project]
+name = "code-review-openenv"
+version = "0.1.0"
+description = "OpenEnv Code Review Environment for training AI agents on real-world code review tasks"
+authors = [
+    { name="Divya Pal" }
+]
+readme = "README.md"
+requires-python = ">=3.10"
+
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "openai",
+    "python-dotenv",
+    "requests",
+    "pytest"
+]
+
+[tool.uvicorn]
+app = "app:app"
+host = "0.0.0.0"
+port = 7860
