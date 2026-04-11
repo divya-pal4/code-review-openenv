@@ -6,7 +6,7 @@ env = CodeReviewEnv()
 
 @app.get("/")
 def home():
-    return {"message": "Code Review OpenEnv Running 🚀"}
+    return {"message": "Code Review OpenEnv Running!!"}
 
 @app.api_route("/reset", methods=["GET", "POST"])
 def reset():
