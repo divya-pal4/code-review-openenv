@@ -1,1 +1,29 @@
+name: Generate uv.lock
 
+on:
+  push:
+    paths:
+      - "pyproject.toml"
+  workflow_dispatch:
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Generate uv.lock
+        run: uv lock
+
+      - name: Commit uv.lock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add uv.lock
+          git diff --staged --quiet || git commit -m "chore: add uv.lock"
+          git push
