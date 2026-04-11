@@ -10,23 +10,23 @@ pinned: false
 
 # Code Review OpenEnv
 
-> An intelligent, gym-style environment for training and evaluating AI agents on real-world code review tasks — built on the OpenEnv framework.
+> An intelligent, gym-style environment for training and evaluating AI agents on real-world code review tasks - built on the OpenEnv framework.
 
 ---
 
 ## What is this?
 
-Most AI benchmarks test reasoning in isolation. Code review requires **both** — you need to *understand* what the code is doing, *identify* what's broken or suboptimal, and *communicate* that clearly to a developer.
+Most AI benchmarks test reasoning in isolation. Code review requires **both** - you need to *understand* what the code is doing, *identify* what's broken or suboptimal, and *communicate* that clearly to a developer.
 
 This project wraps that challenge into a structured, reproducible RL environment. Agents interact with a code review loop: they receive a snippet, submit a review comment, and get scored based on the quality of their feedback and whether the implied fix would actually pass tests.
 
-It's designed to simulate what a junior-to-mid engineer does every day — and to be a hard benchmark for language model agents trying to do the same.
+It's designed to simulate what a junior-to-mid engineer does every day - and to be a hard benchmark for language model agents trying to do the same.
 
 ---
 
 ## Motivation
 
-Code review is one of the highest-leverage activities in software engineering. It catches bugs before they ship, enforces standards, and spreads knowledge across teams. Yet it's also one of the most cognitively demanding tasks — requiring context, judgment, and clear communication simultaneously.
+Code review is one of the highest-leverage activities in software engineering. It catches bugs before they ship, enforces standards, and spreads knowledge across teams. Yet it's also one of the most cognitively demanding tasks - requiring context, judgment, and clear communication simultaneously.
 
 Training agents to do this well has real downstream value:
 
@@ -68,8 +68,8 @@ The comment should describe the issue found and suggest how to fix it. The grade
 reward = 0.4 × explanation_score + 0.6 × test_pass_ratio
 ```
 
-- **explanation_score** — Semantic quality of the review: Does it correctly identify the issue? Is the feedback actionable?
-- **test_pass_ratio** — If the implied fix were applied, how many test cases would pass?
+- **explanation_score** - Semantic quality of the review: Does it correctly identify the issue? Is the feedback actionable?
+- **test_pass_ratio** - If the implied fix were applied, how many test cases would pass?
 
 Reward range: `0.0 → 1.0`
 
@@ -79,19 +79,19 @@ Reward range: `0.0 → 1.0`
 
 The environment ships with three tasks of increasing difficulty.
 
-### Task 1 — Easy
+### Task 1 - Easy
 
 A simple Python function with surface-level issues: inconsistent naming, missing docstring, poor formatting. The agent needs to identify these and suggest clean alternatives.
 
 Expected score range: `0.8 – 1.0`
 
-### Task 2 — Medium
+### Task 2 - Medium
 
 A function with a latent bug — a division-by-zero error that only triggers on certain inputs. The agent must identify the failure case and propose appropriate error handling.
 
 Expected score range: `0.7 – 0.9`
 
-### Task 3 — Hard
+### Task 3 - Hard
 
 An inefficient algorithm for duplicate detection running at O(n²). The agent needs to recognize the complexity issue and suggest an O(n) alternative using a hash-based approach.
 
@@ -206,6 +206,6 @@ code-review-env/
 
 ## Notes on Grading
 
-The grader does not do exact string matching. Explanation quality is evaluated semantically — a comment that correctly identifies the root cause and proposes a valid fix will score well even if the wording differs from a reference answer. Test pass ratio is computed by extracting the implied fix from the review comment and running it against a hidden test suite.
+The grader does not do exact string matching. Explanation quality is evaluated semantically - a comment that correctly identifies the root cause and proposes a valid fix will score well even if the wording differs from a reference answer. Test pass ratio is computed by extracting the implied fix from the review comment and running it against a hidden test suite.
 
 This makes the benchmark resistant to prompt hacking while remaining interpretable.
