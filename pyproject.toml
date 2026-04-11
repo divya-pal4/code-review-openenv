@@ -5,10 +5,8 @@ build-backend="setuptools.backends.legacy:build"
 [project]
 name = "code-review-openenv"
 version = "0.1.0"
-description = "OpenEnv Code Review Environment for training AI agents on real-world code review tasks"
-authors = [
-    { name="Divya Pal" }
-]
+description = "OpenEnv Code Review Environment"
+authors = [{name = "Divya Pal"}]
 readme = "README.md"
 requires-python = ">=3.10"
 
@@ -22,7 +20,6 @@ dependencies = [
     "pytest"
 ]
 
-[tool.uvicorn]
-app = "app:app"
-host = "0.0.0.0"
-port = 7860
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
