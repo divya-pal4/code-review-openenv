@@ -1,6 +1,12 @@
 [project]
 name = "code-review-openenv"
 version = "0.1.0"
+dependencies = [
+  "openenv>=0.2.0",
+]
+[project.scripts]
+server = "server.app:main"
+
 description = "Code Review OpenEnv"
 authors = [
     { name="Divya Pal" }
