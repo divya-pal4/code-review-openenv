@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta"
+requires=["setuptools>=61.0"]
+build-backend="setuptools.backends.legacy:build"
 
 [project]
 name = "code-review-openenv"
@@ -19,3 +19,7 @@ dependencies = [
     "requests",
     "pytest"
 ]
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
