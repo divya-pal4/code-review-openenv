@@ -1,5 +1,5 @@
-from env.models import Observation, Action, Reward
-import random
+from env.models import Observation, Action
+
 
 class CodeReviewEnv:
     def __init__(self):
@@ -23,15 +23,18 @@ class CodeReviewEnv:
                 "expected": ["inefficient", "loop", "pythonic"]
             }
         ]
-        self.task_index = 0          # deterministic iteration, not random
+
+        self.current_task_index = -1
         self.current_task = None
         self.done = False
 
     def reset(self):
-        # Cycle through ALL tasks deterministically so each gets graded
-        self.current_task = self.tasks[self.task_index % len(self.tasks)]
-        self.task_index += 1
+        # Ensure ALL tasks are visited one by one
+        self.current_task_index = (self.current_task_index + 1) % len(self.tasks)
+        self.current_task = self.tasks[self.current_task_index]
+
         self.done = False
+
         return Observation(
             code=self.current_task["code"],
             feedback=""
@@ -40,21 +43,26 @@ class CodeReviewEnv:
     def step(self, action: dict):
         action_obj = Action(**action)
         review = action_obj.review_comment.lower()
+
         expected = self.current_task["expected"]
 
         matched = sum(1 for keyword in expected if keyword in review)
 
-        # Base score: partial credit
+        # Partial reward
         score = matched / len(expected)
 
-        # Penalty for trivially short reviews
+        # Penalize very short responses
         if len(review.strip()) < 5:
             score -= 0.2
 
-        # Strictly clamp to (0.0, 1.0) exclusive — never exactly 0 or 1
-        score = max(0.05, min(0.95, score))
+        # 🔥 CRITICAL: STRICT RANGE (NOT 0 or 1)
+        if score <= 0:
+            score = 0.05
+        elif score >= 1:
+            score = 0.95
 
         self.done = True
+
         obs = Observation(
             code=self.current_task["code"],
             feedback=action_obj.review_comment
@@ -62,7 +70,7 @@ class CodeReviewEnv:
 
         return (
             obs.dict(),
-            float(score),          # ensure it's a Python float, not numpy
+            float(score),
             self.done,
             {
                 "task_id": self.current_task["id"],
