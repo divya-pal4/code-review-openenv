@@ -8,7 +8,7 @@ env = CodeReviewEnv()
 def home():
     return {"message": "Code Review OpenEnv Running 🚀"}
 
-@app.post("/reset")
+@app.api_route("/reset", methods=["GET", "POST"])
 def reset():
     return env.reset()
 
