@@ -1,6 +1,7 @@
 from env.models import Observation, Action, Reward
 import random
 
+
 class CodeReviewEnv:
     def __init__(self):
         self.tasks = [
@@ -34,22 +35,22 @@ class CodeReviewEnv:
 
     def step(self, action: dict):
         action_obj = Action(**action)
-        review = action_obj.review_comment.lower()
+
+        # FIXED: use correct field
+        review = action_obj.content.lower()
 
         expected = self.current_task["expected"]
 
-        score = 0.0
         matched = 0
-
         for keyword in expected:
             if keyword in review:
                 matched += 1
 
-        # partial reward
+        # reward calculation (partial credit)
         score = matched / len(expected)
 
-        # penalties
-        if len(review) < 5:
+        # penalty for poor input
+        if len(review.strip()) < 5:
             score -= 0.2
 
         score = max(0.0, min(1.0, score))
@@ -58,20 +59,19 @@ class CodeReviewEnv:
 
         obs = Observation(
             code=self.current_task["code"],
-            feedback=action_obj.review_comment
+            feedback=action_obj.content
         )
 
-        reward = Reward(score=score)
-
-        return {
-            "observation": obs.dict(),
-            "reward": reward.dict(),
-            "done": self.done,
-            "info": {
+        # ✅ IMPORTANT: return tuple (NOT dict)
+        return (
+            obs.dict(),
+            score,
+            self.done,
+            {
                 "difficulty": self.current_task["difficulty"],
                 "matched": matched
             }
-        }
+        )
 
     def state(self):
         return {
