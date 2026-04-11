@@ -10,8 +10,7 @@ env = CodeReviewEnv()
 
 
 class Action(BaseModel):
-    type: str
-    content: str = ""
+    review_comment: str
 
 
 
@@ -30,7 +29,7 @@ def reset():
 
 @app.post("/step")
 def step(action: Action):
-    obs, reward, done, info = env.step(action.dict())
+    obs, reward, done, info = env.step(action.model_dump())
 
     return {
         "observation": obs,

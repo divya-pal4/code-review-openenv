@@ -36,8 +36,7 @@ class CodeReviewEnv:
     def step(self, action: dict):
         action_obj = Action(**action)
 
-        # FIXED: use correct field
-        review = action_obj.content.lower()
+        review = action_obj.review_comment.lower()
 
         expected = self.current_task["expected"]
 
@@ -59,7 +58,7 @@ class CodeReviewEnv:
 
         obs = Observation(
             code=self.current_task["code"],
-            feedback=action_obj.content
+            feedback=action_obj.review_comment
         )
 
         # ✅ IMPORTANT: return tuple (NOT dict)

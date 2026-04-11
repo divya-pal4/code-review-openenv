@@ -38,7 +38,7 @@ for task_id in range(3):
     # RESET
     res = requests.post(f"{SPACE_URL}/reset")
     obs = res.json()
-    code = obs.get("code", "")
+    code = obs.get("observation", {}).get("code", "")
 
     print(f"[STEP] {{\"action\": \"reset\", \"task_id\": {task_id}}}")
 
@@ -76,7 +76,7 @@ Return improved version.
     step_res = requests.post(f"{SPACE_URL}/step", json=action)
     result = step_res.json()
 
-    reward = result.get("reward", {}).get("score", 0)
+    reward = result.get("reward", 0)
 
     print(f"[STEP] {{\"action\": \"finish\", \"task_id\": {task_id}, \"reward\": {reward}}}")
 
