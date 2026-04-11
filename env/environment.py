@@ -1,4 +1,4 @@
-from models import Observation, Action, Reward
+from .models import Observation, Action, Reward
 import random
 
 class CodeReviewEnv:
