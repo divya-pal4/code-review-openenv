@@ -10,23 +10,23 @@ pinned: false
 
 # Code Review OpenEnv
 
-> An intelligent, gym-style environment for training and evaluating AI agents on real-world code review tasks - built on the OpenEnv framework.
+> An intelligent, gym-style environment for training and evaluating AI agents on real-world code review tasks — built on the OpenEnv framework.
 
 ---
 
 ## What is this?
 
-Most AI benchmarks test reasoning in isolation. Code review requires **both** - you need to *understand* what the code is doing, *identify* what's broken or suboptimal, and *communicate* that clearly to a developer.
+Most AI benchmarks test reasoning in isolation. Code review requires **both** — you need to *understand* what the code is doing, *identify* what's broken or suboptimal, and *communicate* that clearly to a developer.
 
 This project wraps that challenge into a structured, reproducible RL environment. Agents interact with a code review loop: they receive a snippet, submit a review comment, and get scored based on the quality of their feedback and whether the implied fix would actually pass tests.
 
-It's designed to simulate what a junior-to-mid engineer does every day - and to be a hard benchmark for language model agents trying to do the same.
+It's designed to simulate what a junior-to-mid engineer does every day — and to be a hard benchmark for language model agents trying to do the same.
 
 ---
 
 ## Motivation
 
-Code review is one of the highest-leverage activities in software engineering. It catches bugs before they ship, enforces standards, and spreads knowledge across teams. Yet it's also one of the most cognitively demanding tasks - requiring context, judgment, and clear communication simultaneously.
+Code review is one of the highest-leverage activities in software engineering. It catches bugs before they ship, enforces standards, and spreads knowledge across teams. Yet it's also one of the most cognitively demanding tasks — requiring context, judgment, and clear communication simultaneously.
 
 Training agents to do this well has real downstream value:
 
@@ -60,18 +60,7 @@ The agent submits a single structured action:
 }
 ```
 
-The comment should describe the issue found and suggest how to fix it. The grader evaluates both the explanation and the implied correctness of the suggestion.
-
-### Reward Function
-
-```
-reward = 0.4 × explanation_score + 0.6 × test_pass_ratio
-```
-
-- **explanation_score** - Semantic quality of the review: Does it correctly identify the issue? Is the feedback actionable?
-- **test_pass_ratio** - If the implied fix were applied, how many test cases would pass?
-
-Reward range: `0.0 → 1.0`
+The comment should describe the issue found and suggest how to fix it. Scoring is handled by the grader — see [Grading Mechanism](#️-grading-mechanism) below.
 
 ---
 
@@ -174,24 +163,34 @@ Set these in your Hugging Face Space secrets or local `.env` file:
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```
-code-review-env/
-│
-├── env/
-│   ├── environment.py     # Core env loop (reset, step, state)
-│   ├── models.py          # Observation and action schemas
-│   ├── tasks.py           # Task definitions and code snippets
-│   └── grader.py          # Reward computation logic
-│
-├── inference.py           # Baseline agent runner
-├── app.py                 # FastAPI server entrypoint
-├── openenv.yaml           # OpenEnv manifest
+code-review-openenv/
+
+├── env.py              # Core environment (reset, step, state)
+├── models.py           # Pydantic models
+├── inference.py        # Baseline agent
+├── app.py              # FastAPI server
+├── openenv.yaml        # OpenEnv config
 ├── Dockerfile
 ├── requirements.txt
 └── README.md
 ```
+
+---
+
+## 🧠 Generalization Capability
+
+Although this environment includes 3 predefined tasks, it is designed to generalize to:
+
+- Any Python function
+- Multiple bug categories (logic, runtime, performance)
+- Different review styles
+
+New tasks can be easily added by extending the task list in `env.py`.
+
+This ensures the environment is not hardcoded but extensible.
 
 ---
 
@@ -204,8 +203,25 @@ code-review-env/
 
 ---
 
-## Notes on Grading
+## ⚖️ Grading Mechanism
 
-The grader does not do exact string matching. Explanation quality is evaluated semantically - a comment that correctly identifies the root cause and proposes a valid fix will score well even if the wording differs from a reference answer. Test pass ratio is computed by extracting the implied fix from the review comment and running it against a hidden test suite.
+The grader evaluates performance using two components:
 
-This makes the benchmark resistant to prompt hacking while remaining interpretable.
+**1. Explanation Quality (0–1)**
+- Checks if the review identifies key issues
+- Uses keyword/semantic matching (not exact string match)
+
+**2. Test Pass Ratio (0–1)**
+- Extracts implied fix from the review comment
+- Runs against hidden test cases
+
+Final reward:
+
+```
+reward = 0.4 * explanation_score + 0.6 * test_pass_ratio
+```
+
+This ensures:
+- Robust, reproducible evaluation
+- Resistance to prompt hacking
+- Real-world alignment with developer workflows
