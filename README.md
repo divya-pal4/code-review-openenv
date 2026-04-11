@@ -10,23 +10,23 @@ pinned: false
 
 # Code Review OpenEnv
 
-> An intelligent, gym-style environment for training and evaluating AI agents on real-world code review tasks — built on the OpenEnv framework.
+> An intelligent, gym-style environment for training and evaluating AI agents on real-world code review tasks - built on the OpenEnv framework.
 
 ---
 
 ## What is this?
 
-Most AI benchmarks test reasoning in isolation. Code review requires **both** — you need to *understand* what the code is doing, *identify* what's broken or suboptimal, and *communicate* that clearly to a developer.
+Most AI benchmarks test reasoning in isolation. Code review requires **both** - you need to *understand* what the code is doing, *identify* what's broken or suboptimal, and *communicate* that clearly to a developer.
 
 This project wraps that challenge into a structured, reproducible RL environment. Agents interact with a code review loop: they receive a snippet, submit a review comment, and get scored based on the quality of their feedback and whether the implied fix would actually pass tests.
 
-It's designed to simulate what a junior-to-mid engineer does every day — and to be a hard benchmark for language model agents trying to do the same.
+It's designed to simulate what a junior-to-mid engineer does every day - and to be a hard benchmark for language model agents trying to do the same.
 
 ---
 
 ## Motivation
 
-Code review is one of the highest-leverage activities in software engineering. It catches bugs before they ship, enforces standards, and spreads knowledge across teams. Yet it's also one of the most cognitively demanding tasks — requiring context, judgment, and clear communication simultaneously.
+Code review is one of the highest-leverage activities in software engineering. It catches bugs before they ship, enforces standards, and spreads knowledge across teams. Yet it's also one of the most cognitively demanding tasks - requiring context, judgment, and clear communication simultaneously.
 
 Training agents to do this well has real downstream value:
 
@@ -48,7 +48,7 @@ Each step, the agent receives:
 |---|---|---|
 | `code` | `string` | A Python code snippet to review |
 | `context` | `string` (optional) | Additional task description or constraints |
-| `task_id` | `int` | Which task is currently active (1–3) |
+| `task_id` | `int` | Which task is currently active (1-3) |
 
 ### Action Space
 
@@ -60,7 +60,7 @@ The agent submits a single structured action:
 }
 ```
 
-The comment should describe the issue found and suggest how to fix it. Scoring is handled by the grader — see [Grading Mechanism](#️-grading-mechanism) below.
+The comment should describe the issue found and suggest how to fix it. Scoring is handled by the grader - see [Grading Mechanism](#️-grading-mechanism) below.
 
 ---
 
@@ -72,19 +72,19 @@ The environment ships with three tasks of increasing difficulty.
 
 A simple Python function with surface-level issues: inconsistent naming, missing docstring, poor formatting. The agent needs to identify these and suggest clean alternatives.
 
-Expected score range: `0.8 – 1.0`
+Expected score range: `0.8 - 1.0`
 
 ### Task 2 - Medium
 
-A function with a latent bug — a division-by-zero error that only triggers on certain inputs. The agent must identify the failure case and propose appropriate error handling.
+A function with a latent bug - a division-by-zero error that only triggers on certain inputs. The agent must identify the failure case and propose appropriate error handling.
 
-Expected score range: `0.7 – 0.9`
+Expected score range: `0.7 - 0.9`
 
 ### Task 3 - Hard
 
 An inefficient algorithm for duplicate detection running at O(n²). The agent needs to recognize the complexity issue and suggest an O(n) alternative using a hash-based approach.
 
-Expected score range: `0.6 – 0.8`
+Expected score range: `0.6 - 0.8`
 
 ---
 
@@ -180,7 +180,7 @@ code-review-openenv/
 
 ---
 
-## 🧠 Generalization Capability
+## Generalization Capability
 
 Although this environment includes 3 predefined tasks, it is designed to generalize to:
 
@@ -203,15 +203,15 @@ This ensures the environment is not hardcoded but extensible.
 
 ---
 
-## ⚖️ Grading Mechanism
+## Grading Mechanism
 
 The grader evaluates performance using two components:
 
-**1. Explanation Quality (0–1)**
+**1. Explanation Quality (0-1)**
 - Checks if the review identifies key issues
 - Uses keyword/semantic matching (not exact string match)
 
-**2. Test Pass Ratio (0–1)**
+**2. Test Pass Ratio (0-1)**
 - Extracts implied fix from the review comment
 - Runs against hidden test cases
 
