@@ -1,0 +1,23 @@
+[environment]
+name = "code-review-openenv"
+description = "An OpenEnv environment for training AI agents on code review tasks with multi-step reasoning and hybrid reward system."
+
+[server]
+base_url = "https://divya-pall-code-review-openenv.hf.space"
+
+[endpoints]
+reset = "/reset"
+step = "/step"
+state = "/state"
+
+[inference]
+entrypoint = "inference.py"
+
+[requirements]
+docker = true
+openenv_spec = true
+tasks = 3
+
+[metadata]
+author = "Divya Pal"
+version = "1.0"
