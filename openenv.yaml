@@ -1,21 +1,23 @@
 id: code-review-env
 name: Code Review Environment
-description: AI agent reviews code and gets graded
+description: AI agent reviews code snippets
 version: 1.0.0
 
 tasks:
   - id: task_easy
     description: Review simple function
-    difficulty: easy
+    grader:
+      type: python
+      enabled: true
 
   - id: task_medium
     description: Detect bugs and edge cases
-    difficulty: medium
+    grader:
+      type: python
+      enabled: true
 
   - id: task_hard
     description: Identify inefficiencies
-    difficulty: hard
-
-grader:
-  type: python
-  enabled: true
+    grader:
+      type: python
+      enabled: true
