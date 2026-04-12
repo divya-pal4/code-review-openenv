@@ -1,37 +1,33 @@
 from env.models import Observation, Action
 
-
 class CodeReviewEnv:
     def __init__(self):
-        self.tasks = [
-            {
-                "id": "task_0",
-                "code": "def add(a,b): return a+b",
-                "difficulty": "easy",
-                "expected": ["readability", "spacing"]
-            },
-            {
+        self.tasks = {
+            "task_1": {
                 "id": "task_1",
-                "code": "def divide(a,b): return a/b",
-                "difficulty": "medium",
-                "expected": ["division by zero", "error handling"]
+                "code": "def add(a,b): return a+b",
             },
-            {
+            "task_2": {
                 "id": "task_2",
+                "code": "def divide(a,b): return a/b",
+            },
+            "task_3": {
+                "id": "task_3",
                 "code": "def process(data):\n for i in range(len(data)):\n  print(data[i])",
-                "difficulty": "hard",
-                "expected": ["inefficient", "loop", "pythonic"]
-            }
-        ]
+            },
+        }
 
-        self.current_task_index = -1
+        self.task_ids = list(self.tasks.keys())
+        self.index = 0
         self.current_task = None
         self.done = False
 
-    def reset(self):
-        # Ensure ALL tasks are visited one by one
-        self.current_task_index = (self.current_task_index + 1) % len(self.tasks)
-        self.current_task = self.tasks[self.current_task_index]
+    def reset(self, task_id=None):
+        if task_id and task_id in self.tasks:
+            self.current_task = self.tasks[task_id]
+        else:
+            self.current_task = self.tasks[self.task_ids[self.index % 3]]
+            self.index += 1
 
         self.done = False
 
@@ -42,28 +38,25 @@ class CodeReviewEnv:
 
     def step(self, action: dict):
         action_obj = Action(**action)
+
         review = action_obj.review_comment.lower()
 
-        expected = self.current_task["expected"]
+        # simple internal scoring (same logic as grader)
+        expected_map = {
+            "task_1": ["readability", "spacing"],
+            "task_2": ["division by zero", "error handling"],
+            "task_3": ["inefficient", "loop", "pythonic"],
+        }
 
+        expected = expected_map[self.current_task["id"]]
         matched = sum(1 for k in expected if k in review)
 
-        ratio = matched / len(expected)
+        raw = matched / len(expected)
 
-        # ✅ threshold based reward (no exact 0 or 1)
-        if ratio == 0:
-            score = 0.1
-        elif ratio == 1:
-            score = 0.9
-        else:
-            score = 0.3 + 0.4 * ratio   # keeps value safely in mid-range
-
-        # penalty for weak answers
         if len(review.strip()) < 5:
-            score -= 0.1
+            raw -= 0.15
 
-        # final clamp
-        score = max(0.05, min(0.95, score))
+        score = max(0.05, min(0.95, raw))
 
         self.done = True
 
@@ -77,15 +70,12 @@ class CodeReviewEnv:
             float(score),
             self.done,
             {
-                "task_id": self.current_task["id"],
-                "difficulty": self.current_task["difficulty"],
-                "matched": matched,
-                "total_keywords": len(expected)
+                "task_id": self.current_task["id"]
             }
         )
 
     def state(self):
         return {
-            "code": self.current_task["code"] if self.current_task else "",
+            "task_id": self.current_task["id"] if self.current_task else "task_1",
             "done": self.done
         }

@@ -4,24 +4,24 @@ from env.environment import CodeReviewEnv
 
 app = FastAPI()
 
-# Initialize environment
 env = CodeReviewEnv()
-
 
 
 class Action(BaseModel):
     review_comment: str
 
 
+class ResetRequest(BaseModel):
+    task_id: str = "task_1"
 
-# MUST be POST (OpenEnv requirement)
+
 @app.post("/reset")
-def reset():
-    obs = env.reset()
+def reset(req: ResetRequest):
+    obs = env.reset(task_id=req.task_id)
 
     return {
         "observation": obs,
-        "reward": 0.0,
+        "reward": 0.5,
         "done": False,
         "info": {}
     }
@@ -39,30 +39,11 @@ def step(action: Action):
     }
 
 
-
 @app.get("/state")
 def state():
     return env.state()
 
 
-
 @app.get("/")
 def root():
-    return {
-        "message": "Code Review OpenEnv Running",
-        "endpoints": {
-            "POST /reset": "Start new task",
-            "POST /step": "Take action",
-            "GET /state": "Get current state"
-        }
-    }
-
-import uvicorn
-
-def main():
-    uvicorn.run("server.app:app", host="0.0.0.0", port=7860)
-
-
-if __name__ == "__main__":
-    main()
-
+    return {"message": "Code Review OpenEnv Running"}

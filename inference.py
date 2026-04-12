@@ -3,18 +3,13 @@ import json
 import requests
 from openai import OpenAI
 
-# Required env (safe access)
 API_BASE = os.getenv("API_BASE_URL")
 API_KEY = os.getenv("API_KEY")
 MODEL = os.getenv("MODEL_NAME", "openai/gpt-3.5-turbo")
 
-# Initialize client safely
 client = None
 if API_BASE and API_KEY:
-    client = OpenAI(
-        base_url=API_BASE,
-        api_key=API_KEY
-    )
+    client = OpenAI(base_url=API_BASE, api_key=API_KEY)
 
 SPACE_URL = os.getenv("SPACE_URL", "http://localhost:7860")
 
@@ -33,12 +28,16 @@ def call_llm(prompt):
         return "Improve readability, fix bugs, and handle edge cases."
 
 
-# 🔥 START BLOCK
 print("[START]", flush=True)
 
-for task_id in range(1, 4):
+for task_id in ["task_1", "task_2", "task_3"]:
+
     try:
-        res = requests.post(f"{SPACE_URL}/reset", timeout=30)
+        res = requests.post(
+            f"{SPACE_URL}/reset",
+            json={"task_id": task_id},
+            timeout=30
+        )
         obs = res.json()
         code = obs.get("observation", {}).get("code", "")
     except Exception:
@@ -65,17 +64,12 @@ List issues clearly and suggest improvements.
     except Exception:
         reward = 0.5
 
-    # ✅ strict (0,1)
-    if reward <= 0:
-        reward = 0.05
-    elif reward >= 1:
-        reward = 0.95
+    # STRICT CLAMP
+    reward = max(0.05, min(0.95, reward))
 
-    # 🔥 FIXED KEY → 'task'
     print(
         f"[STEP] {json.dumps({'task': task_id, 'reward': reward, 'output': review_output[:200]})}",
         flush=True
     )
 
-# 🔥 END BLOCK
 print("[END]", flush=True)
