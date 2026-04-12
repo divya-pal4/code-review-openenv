@@ -19,7 +19,7 @@ tasks:
       enabled: true
 
   - id: task_3
-    description: Identify inefficient O(n²) loop and suggest pythonic alternative
+    description: Identify inefficient loop and suggest pythonic alternative
     difficulty: hard
     grader:
       type: python

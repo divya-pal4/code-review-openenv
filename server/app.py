@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+from typing import Optional
 from env.environment import CodeReviewEnv
 
 app = FastAPI()
-
 env = CodeReviewEnv()
 
 
@@ -12,16 +12,21 @@ class Action(BaseModel):
 
 
 class ResetRequest(BaseModel):
-    task_id: str = "task_1"
+    task_id: Optional[str] = None
 
 
 @app.post("/reset")
-def reset(req: ResetRequest):
-    obs = env.reset(task_id=req.task_id)
+def reset(req: Optional[ResetRequest] = None):
+    task_id = "task_1"
+
+    if req and req.task_id:
+        task_id = req.task_id
+
+    obs = env.reset(task_id)
 
     return {
         "observation": obs,
-        "reward": 0.5,
+        "reward": 0.0,
         "done": False,
         "info": {}
     }

@@ -1,4 +1,4 @@
-from env.models import Observation, Action
+from env.models import Observation
 
 class CodeReviewEnv:
     def __init__(self):
@@ -6,29 +6,28 @@ class CodeReviewEnv:
             "task_1": {
                 "id": "task_1",
                 "code": "def add(a,b): return a+b",
+                "difficulty": "easy"
             },
             "task_2": {
                 "id": "task_2",
                 "code": "def divide(a,b): return a/b",
+                "difficulty": "medium"
             },
             "task_3": {
                 "id": "task_3",
                 "code": "def process(data):\n for i in range(len(data)):\n  print(data[i])",
-            },
+                "difficulty": "hard"
+            }
         }
 
-        self.task_ids = list(self.tasks.keys())
-        self.index = 0
         self.current_task = None
         self.done = False
 
-    def reset(self, task_id=None):
-        if task_id and task_id in self.tasks:
-            self.current_task = self.tasks[task_id]
-        else:
-            self.current_task = self.tasks[self.task_ids[self.index % 3]]
-            self.index += 1
+    def reset(self, task_id="task_1"):
+        if task_id not in self.tasks:
+            task_id = "task_1"
 
+        self.current_task = self.tasks[task_id]
         self.done = False
 
         return Observation(
@@ -37,32 +36,17 @@ class CodeReviewEnv:
         ).dict()
 
     def step(self, action: dict):
-        action_obj = Action(**action)
+        review = action.get("review_comment", "")
 
-        review = action_obj.review_comment.lower()
-
-        # simple internal scoring (same logic as grader)
-        expected_map = {
-            "task_1": ["readability", "spacing"],
-            "task_2": ["division by zero", "error handling"],
-            "task_3": ["inefficient", "loop", "pythonic"],
-        }
-
-        expected = expected_map[self.current_task["id"]]
-        matched = sum(1 for k in expected if k in review)
-
-        raw = matched / len(expected)
-
-        if len(review.strip()) < 5:
-            raw -= 0.15
-
-        score = max(0.05, min(0.95, raw))
+        # dummy reward (real grading via grader.py)
+        score = 0.5
+        score = max(0.05, min(0.95, score))
 
         self.done = True
 
         obs = Observation(
             code=self.current_task["code"],
-            feedback=action_obj.review_comment
+            feedback=review
         )
 
         return (
@@ -70,7 +54,8 @@ class CodeReviewEnv:
             float(score),
             self.done,
             {
-                "task_id": self.current_task["id"]
+                "task_id": self.current_task["id"],
+                "difficulty": self.current_task["difficulty"]
             }
         )
 

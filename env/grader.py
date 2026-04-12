@@ -16,13 +16,13 @@ def grade(action, state):
 
     matched = sum(1 for kw in expected if kw in review)
 
-    raw = matched / len(expected)
+    raw_score = matched / len(expected)
 
-    # penalty for weak responses
+    # penalty for poor output
     if len(review.strip()) < 5:
-        raw -= 0.15
+        raw_score -= 0.15
 
-    # STRICT CLAMP (never 0 or 1)
-    score = max(MIN_SCORE, min(MAX_SCORE, raw))
+    # STRICT clamp (never 0 or 1)
+    score = max(MIN_SCORE, min(MAX_SCORE, raw_score))
 
     return float(score)
