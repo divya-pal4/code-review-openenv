@@ -1,5 +1,11 @@
+spec_version: 1
+name: code-review-env
+type: space
+runtime: fastapi
+app: server.app:app
+port: 7860
+
 id: code-review-env
-name: Code Review Environment
 description: AI agent reviews code and gets graded
 version: 1.0.0
 
@@ -10,8 +16,9 @@ tasks:
     grader:
       type: python
       enabled: true
-      module: env.grader
+      module: graders.task_1
       function: grade
+      path: graders/task_1.py
 
   - id: task_2
     description: Detect division by zero bug
@@ -19,8 +26,9 @@ tasks:
     grader:
       type: python
       enabled: true
-      module: env.grader
+      module: graders.task_2
       function: grade
+      path: graders/task_2.py
 
   - id: task_3
     description: Identify inefficient loop and suggest improvement
@@ -28,5 +36,6 @@ tasks:
     grader:
       type: python
       enabled: true
-      module: env.grader
+      module: graders.task_3
       function: grade
+      path: graders/task_3.py
