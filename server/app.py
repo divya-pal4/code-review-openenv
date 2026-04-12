@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Optional
 from env.environment import CodeReviewEnv
+from env.grader import grade
 import uvicorn
 
 app = FastAPI()
@@ -27,15 +28,18 @@ def reset(req: Optional[ResetRequest] = None):
 
     return {
         "observation": obs,
-        "reward": 0.0,
+        # Must be strictly in (0, 1); grader scores apply on /step only.
+        "reward": 0.5,
         "done": False,
-        "info": {}
+        "info": {"task_id": env.state().get("task_id", "")},
     }
 
 
 @app.post("/step")
 def step(action: Action):
-    obs, reward, done, info = env.step(action.model_dump())
+    payload = action.model_dump()
+    obs, _dummy, done, info = env.step(payload)
+    reward = grade(payload, env.state())
 
     return {
         "observation": obs,
@@ -63,3 +67,4 @@ def main():
 # ✅ MUST EXIST EXACTLY LIKE THIS
 if __name__ == "__main__":
     main()
+
