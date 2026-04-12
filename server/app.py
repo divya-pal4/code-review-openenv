@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from typing import Optional
 from env.environment import CodeReviewEnv
+import uvicorn
 
 app = FastAPI()
 env = CodeReviewEnv()
@@ -52,3 +53,13 @@ def state():
 @app.get("/")
 def root():
     return {"message": "Code Review OpenEnv Running"}
+
+
+# ✅ REQUIRED FOR OPENENV VALIDATOR
+def main():
+    uvicorn.run("server.app:app", host="0.0.0.0", port=7860)
+
+
+# ✅ MUST EXIST EXACTLY LIKE THIS
+if __name__ == "__main__":
+    main()
