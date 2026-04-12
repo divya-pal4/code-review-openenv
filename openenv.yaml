@@ -5,15 +5,15 @@ version: 1.0.0
 
 tasks:
   - id: task_easy
-    description: Review simple function for readability issues
+    description: Review simple function
     difficulty: easy
 
   - id: task_medium
-    description: Detect bugs and missing error handling
+    description: Detect bugs and edge cases
     difficulty: medium
 
   - id: task_hard
-    description: Identify inefficiencies and improve code quality
+    description: Identify inefficiencies
     difficulty: hard
 
 grader:

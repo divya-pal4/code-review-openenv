@@ -1,85 +1,82 @@
-import os
-import json
-import requests
-from openai import OpenAI
+from env.models import Observation, Action
 
-# ✅ REQUIRED ENV (must exist)
-API_BASE = os.environ["API_BASE_URL"]
-API_KEY = os.environ["API_KEY"]
+class CodeReviewEnv:
+    def __init__(self):
+        self.tasks = [
+            {
+                "id": "task_easy",
+                "code": "def add(a,b): return a+b",
+                "difficulty": "easy",
+                "expected": ["readability", "spacing"]
+            },
+            {
+                "id": "task_medium",
+                "code": "def divide(a,b): return a/b",
+                "difficulty": "medium",
+                "expected": ["division by zero", "error handling"]
+            },
+            {
+                "id": "task_hard",
+                "code": "def process(data):\n for i in range(len(data)):\n  print(data[i])",
+                "difficulty": "hard",
+                "expected": ["inefficient", "loop", "pythonic"]
+            }
+        ]
 
-# ✅ SAFE fallback (validator may not provide)
-MODEL = os.getenv("MODEL_NAME", "openai/gpt-3.5-turbo")
+        self.index = 0
+        self.current_task = None
+        self.done = False
 
-# OpenAI client via proxy
-client = OpenAI(
-    base_url=API_BASE,
-    api_key=API_KEY
-)
+    def reset(self):
+        self.current_task = self.tasks[self.index % 3]
+        self.index += 1
+        self.done = False
 
-# Space URL
-SPACE_URL = os.getenv("SPACE_URL", "http://localhost:7860")
+        return Observation(
+            code=self.current_task["code"],
+            feedback=""
+        ).dict()
 
+    def step(self, action: dict):
+        action_obj = Action(**action)
+        review = action_obj.review_comment.lower()
 
-def call_llm(prompt):
-    try:
-        response = client.chat.completions.create(
-            model=MODEL,
-            messages=[{"role": "user", "content": prompt}]
+        expected = self.current_task["expected"]
+
+        matched = sum(1 for k in expected if k in review)
+
+        score = matched / len(expected)
+
+        
+        if len(review.strip()) < 5:
+            score -= 0.2
+
+        
+        if score <= 0:
+            score = 0.1
+        elif score >= 1:
+            score = 0.9
+
+        self.done = True
+
+        obs = Observation(
+            code=self.current_task["code"],
+            feedback=action_obj.review_comment
         )
-        return response.choices[0].message.content
-    except Exception as e:
-        # Still counts as attempted API call
-        return f"Code review: check logic, readability, and edge cases. ({str(e)[:50]})"
 
+        # ⚠️ RETURN FORMAT MUST MATCH EXACTLY
+        return (
+            obs.dict(),
+            float(score),   
+            self.done,
+            {
+                "task_id": self.current_task["id"],
+                "difficulty": self.current_task["difficulty"]
+            }
+        )
 
-print("[START]")
-
-# ✅ EXACTLY 3 tasks
-for task_id in range(1, 4):
-    try:
-        # RESET
-        res = requests.post(f"{SPACE_URL}/reset", timeout=30)
-        obs = res.json()
-        code = obs.get("observation", {}).get("code", "")
-    except Exception:
-        code = ""
-
-    # PROMPT
-    prompt = f"""
-You are a senior software engineer.
-
-Review this code:
-{code}
-
-List issues clearly and suggest improvements.
-"""
-
-    # 🔥 LLM CALL (MANDATORY)
-    review_output = call_llm(prompt)
-
-    # 🔥 Ensure non-empty output (critical for validator)
-    if not review_output or len(review_output.strip()) == 0:
-        review_output = "Code needs improvement in readability, error handling, and logic."
-
-    # STEP
-    action = {"review_comment": review_output}
-
-    try:
-        step_res = requests.post(f"{SPACE_URL}/step", json=action, timeout=30)
-        result = step_res.json()
-        reward = float(result.get("reward", 0.5))
-    except Exception:
-        reward = 0.5
-
-    # 🔥 STRICT RANGE (0,1)
-    if reward <= 0:
-        reward = 0.05
-    elif reward >= 1:
-        reward = 0.95
-
-    # 🔥 EXACT FORMAT REQUIRED
-    print(
-        f"[STEP] {json.dumps({'task_id': task_id, 'reward': reward, 'output': str(review_output)[:200]})}"
-    )
-
-print("[END]")
+    def state(self):
+        return {
+            "code": self.current_task["code"] if self.current_task else "",
+            "done": self.done
+        }
