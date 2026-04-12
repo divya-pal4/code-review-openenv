@@ -4,9 +4,9 @@ TASK_EXPECTED_KEYWORDS = {
     "task_3": ["inefficient", "loop", "pythonic"],
 }
 
-# Open interval (0, 1) — endpoints 0.0 and 1.0 are rejected by task validation.
-MIN_SCORE = 0.05
-MAX_SCORE = 0.95
+# Open interval (0, 1) — validators reject exactly 0.0 and 1.0.
+MIN_SCORE = 0.01
+MAX_SCORE = 0.99
 
 
 def grade(action, state):
