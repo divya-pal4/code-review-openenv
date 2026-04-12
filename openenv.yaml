@@ -1,26 +1,21 @@
-name: code-review-env
-description: Code review environment for evaluating AI agents
-version: 1.0
-entrypoint: env.environment:CodeReviewEnv
-
-endpoints:
-  reset: /reset
-  step: /step
-  state: /state
+id: code-review-env
+name: Code Review Environment
+description: AI agent reviews code and gets graded
+version: 1.0.0
 
 tasks:
-  - name: task_1_easy
+  - id: task_easy
+    description: Review simple function for readability issues
     difficulty: easy
-    graders:
-      - name: llm_criteria_check
-        score: 0.9
-  - name: task_2_medium
+
+  - id: task_medium
+    description: Detect bugs and missing error handling
     difficulty: medium
-    graders:
-      - name: llm_criteria_check
-        score: 0.8
-  - name: task_3_hard
+
+  - id: task_hard
+    description: Identify inefficiencies and improve code quality
     difficulty: hard
-    graders:
-      - name: llm_criteria_check
-        score: 0.7
+
+grader:
+  type: python
+  enabled: true
