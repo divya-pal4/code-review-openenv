@@ -3,20 +3,26 @@ import json
 import requests
 from openai import OpenAI
 
-# Required env
-API_BASE = os.environ.get("API_BASE_URL")
-API_KEY = os.environ.get("API_KEY")
-MODEL = os.environ.get("MODEL_NAME", "openai/gpt-3.5-turbo")
+# Required env (safe access)
+API_BASE = os.getenv("API_BASE_URL")
+API_KEY = os.getenv("API_KEY")
+MODEL = os.getenv("MODEL_NAME", "openai/gpt-3.5-turbo")
 
-client = OpenAI(
-    base_url=API_BASE,
-    api_key=API_KEY
-)
+# Initialize client safely
+client = None
+if API_BASE and API_KEY:
+    client = OpenAI(
+        base_url=API_BASE,
+        api_key=API_KEY
+    )
 
 SPACE_URL = os.getenv("SPACE_URL", "http://localhost:7860")
 
 
 def call_llm(prompt):
+    if client is None:
+        return "Improve readability, fix bugs, and handle edge cases."
+
     try:
         response = client.chat.completions.create(
             model=MODEL,
@@ -24,7 +30,7 @@ def call_llm(prompt):
         )
         return response.choices[0].message.content
     except Exception:
-        return "Code review: improve readability, fix bugs, and handle edge cases."
+        return "Improve readability, fix bugs, and handle edge cases."
 
 
 # 🔥 START BLOCK
@@ -47,9 +53,8 @@ List issues clearly and suggest improvements.
 
     review_output = call_llm(prompt)
 
-    # ensure valid output
     if not review_output or len(review_output.strip()) == 0:
-        review_output = "Code needs improvement in readability, error handling, and logic."
+        review_output = "Improve readability, fix bugs, and handle edge cases."
 
     action = {"review_comment": review_output}
 
@@ -60,15 +65,15 @@ List issues clearly and suggest improvements.
     except Exception:
         reward = 0.5
 
-    # strict (0,1)
+    # ✅ strict (0,1)
     if reward <= 0:
         reward = 0.05
     elif reward >= 1:
         reward = 0.95
 
-    # 🔥 STEP BLOCK
+    # 🔥 FIXED KEY → 'task'
     print(
-        f"[STEP] {json.dumps({'task_id': task_id, 'reward': reward, 'output': review_output[:200]})}",
+        f"[STEP] {json.dumps({'task': task_id, 'reward': reward, 'output': review_output[:200]})}",
         flush=True
     )
 
