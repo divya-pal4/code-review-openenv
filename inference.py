@@ -59,7 +59,7 @@ List issues clearly and suggest improvements.
     except Exception:
         reward = 0.5
 
-    reward = max(0.05, min(0.95, reward))
+    reward = max(0.01, min(0.99, reward))
 
     print(
         f"[STEP] {json.dumps({'task_id': task_id, 'reward': reward, 'output': review_output[:200]})}",
