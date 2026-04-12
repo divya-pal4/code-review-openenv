@@ -46,20 +46,24 @@ class CodeReviewEnv:
 
         expected = self.current_task["expected"]
 
-        matched = sum(1 for keyword in expected if keyword in review)
+        matched = sum(1 for k in expected if k in review)
 
-        # Partial reward
-        score = matched / len(expected)
+        ratio = matched / len(expected)
 
-        # Penalize very short responses
+        # ✅ threshold based reward (no exact 0 or 1)
+        if ratio == 0:
+            score = 0.1
+        elif ratio == 1:
+            score = 0.9
+        else:
+            score = 0.3 + 0.4 * ratio   # keeps value safely in mid-range
+
+        # penalty for weak answers
         if len(review.strip()) < 5:
-            score -= 0.2
+            score -= 0.1
 
-        # 🔥 CRITICAL: STRICT RANGE (NOT 0 or 1)
-        if score <= 0:
-            score = 0.05
-        elif score >= 1:
-            score = 0.95
+        # final clamp
+        score = max(0.05, min(0.95, score))
 
         self.done = True
 
