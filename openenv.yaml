@@ -5,21 +5,21 @@ version: 1.0.0
 
 tasks:
   - id: task_1
-    description: Review a simple Python function for readability and spacing issues
+    description: Review simple function for readability issues
     difficulty: easy
     grader:
       type: python
       enabled: true
 
   - id: task_2
-    description: Detect division by zero bug and suggest error handling
+    description: Detect division by zero bug
     difficulty: medium
     grader:
       type: python
       enabled: true
 
   - id: task_3
-    description: Identify inefficient loop and suggest pythonic alternative
+    description: Identify inefficient loop and suggest improvement
     difficulty: hard
     grader:
       type: python

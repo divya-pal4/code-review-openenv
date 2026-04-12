@@ -18,11 +18,11 @@ def grade(action, state):
 
     raw_score = matched / len(expected)
 
-    # penalty for poor output
+    # penalty
     if len(review.strip()) < 5:
         raw_score -= 0.15
 
-    # STRICT clamp (never 0 or 1)
+    # 🔥 STRICT CLAMP (NEVER 0 or 1)
     score = max(MIN_SCORE, min(MAX_SCORE, raw_score))
 
     return float(score)
