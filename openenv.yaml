@@ -10,6 +10,8 @@ tasks:
     grader:
       type: python
       enabled: true
+      module: env.grader
+      function: grade
 
   - id: task_2
     description: Detect division by zero bug
@@ -17,6 +19,8 @@ tasks:
     grader:
       type: python
       enabled: true
+      module: env.grader
+      function: grade
 
   - id: task_3
     description: Identify inefficient loop and suggest improvement
@@ -24,3 +28,5 @@ tasks:
     grader:
       type: python
       enabled: true
+      module: env.grader
+      function: grade
